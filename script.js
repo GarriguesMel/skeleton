@@ -59,19 +59,3 @@ setInterval(() => {
   ltr.classList.add("melting");
   setTimeout(() => ltr.classList.remove("melting"), 700);
 }, 1600);
-
-const faviconLink = document.querySelector('link[rel="icon"]');
-if (faviconLink) {
-  const shades = ["#ece7df", "#d8d1c5", "#b8b1a6", "#8f897f", "#6b665e", "#4a4640", "#2c2a26", "#6b665e"];
-  let shadeIndex = 0;
-  setInterval(() => {
-    const c = document.createElement("canvas");
-    c.width = 64;
-    c.height = 64;
-    const ctx = c.getContext("2d");
-    ctx.fillStyle = shades[shadeIndex % shades.length];
-    ctx.fillRect(0, 0, 64, 64);
-    faviconLink.href = c.toDataURL("image/png");
-    shadeIndex++;
-  }, 1500);
-}

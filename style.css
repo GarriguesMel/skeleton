@@ -552,7 +552,7 @@ h1, h2, .logo, .big-name {
 
 @media (max-width: 900px) {
   .subnav { display: none; } /* le menu mobile mangeait la moitié de l'écran */
-  .logo-rect { width: 56px; }
+  .logo { display: none; }
   .hero-overlay { padding: 0 1.2rem 2.5rem; }
   .big-name { font-size: clamp(2.2rem, 10vw, 4rem); }
   .grid { gap: 20vh; }
