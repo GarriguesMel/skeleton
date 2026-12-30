@@ -477,7 +477,7 @@ h1, h2, .logo, .big-name {
 }
 
 .fond.fixe {
-  background: #000 url("images/danseur-fixe.jpg") 70% center / cover no-repeat;
+  background: #000 url("images/danseur-fixe.jpg") 60% center / cover no-repeat;
 }
 
 .section h2, .section-sub, .galerie-year, .expo-list, .contact-list, .footer {
@@ -541,7 +541,7 @@ h1, h2, .logo, .big-name {
   padding: 0.7rem 1rem 0.8rem 0;
   text-align: left;
   font-weight: 400;
-  color: #dcb45c;
+  color: #a9833c;
   /* fond noir fondu : lisible même quand le squelette passe derrière */
   background: rgba(0, 0, 0, 0.72);
   box-shadow: 0 0 18px 14px rgba(0, 0, 0, 0.72);
@@ -566,3 +566,22 @@ h1, h2, .logo, .big-name {
   .toile, .toile:nth-child(even) { width: 74%; }
   .toile.toile-xl { width: 90%; }
 }
+
+/* toile ouverte : le plus grand possible, et rien d'autre */
+.lightbox { padding: 2vh 2vw; background: #000; }
+.lightbox img { max-width: 96vw; max-height: 84vh; box-shadow: none; }
+.lightbox p { color: #a9833c; white-space: pre-line; line-height: 1.4; font-size: 1rem; text-align: center; }
+
+/* dernier écran : vide, pour qu'on le voie saluer */
+.section.contact {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  text-align: left;
+  padding-bottom: 3rem;
+}
+.contact-list { padding: 0; align-items: flex-start; text-align: left; }
+.footer { text-align: left; padding-left: 2rem; }
+@media (max-width: 900px) { .footer { padding-left: 1.2rem; } }

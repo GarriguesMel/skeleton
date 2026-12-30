@@ -7,7 +7,7 @@ document.querySelectorAll(".toile").forEach((figure) => {
     const img = figure.querySelector("img");
     lightboxImg.src = img.src;
     lightboxImg.alt = img.alt;
-    lightboxCaption.textContent = figure.querySelector("figcaption").textContent;
+    lightboxCaption.textContent = figure.querySelector("figcaption").innerText;
     lightbox.classList.add("open");
     lightbox.setAttribute("aria-hidden", "false");
   });
