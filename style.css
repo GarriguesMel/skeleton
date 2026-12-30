@@ -536,8 +536,15 @@ h1, h2, .logo, .big-name {
 }
 
 .toile figcaption {
+  width: fit-content;
+  margin-top: 0.9rem;
+  padding: 0.7rem 1rem 0.8rem 0;
   text-align: left;
-  text-shadow: 0 0 14px #000, 0 0 4px #000;
+  font-weight: 400;
+  color: #dcb45c;
+  /* fond noir fondu : lisible même quand le squelette passe derrière */
+  background: rgba(0, 0, 0, 0.72);
+  box-shadow: 0 0 18px 14px rgba(0, 0, 0, 0.72);
 }
 
 .atelier-ph {
@@ -551,7 +558,7 @@ h1, h2, .logo, .big-name {
 }
 
 @media (max-width: 900px) {
-  .subnav { display: none; } /* le menu mobile mangeait la moitié de l'écran */
+  .nav .subnav { display: none; } /* le menu mobile mangeait la moitié de l'écran */
   .logo { display: none; }
   .hero-overlay { padding: 0 1.2rem 2.5rem; }
   .big-name { font-size: clamp(2.2rem, 10vw, 4rem); }
