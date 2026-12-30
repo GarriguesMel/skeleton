@@ -585,3 +585,33 @@ h1, h2, .logo, .big-name {
 .contact-list { padding: 0; align-items: flex-start; text-align: left; }
 .footer { text-align: left; padding-left: 2rem; }
 @media (max-width: 900px) { .footer { padding-left: 1.2rem; } }
+
+/* navigation entre les toiles en grand */
+.lb-bouton {
+  position: absolute;
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 0;
+  color: var(--texte);
+  cursor: pointer;
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+.lb-bouton:hover, .lb-bouton:focus-visible { opacity: 1; }
+.lb-bouton:focus-visible { outline: 1px solid var(--texte); outline-offset: -8px; }
+.lb-bouton svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.4; }
+.lb-avant { left: 1vw; top: calc(50% - 28px); }
+.lb-apres { right: 1vw; top: calc(50% - 28px); }
+.lb-fermer { right: 1vw; top: 1vh; }
+.lb-compte { position: absolute; left: 2vw; top: 1vh; line-height: 56px; font-size: 0.95rem; color: var(--texte-doux); }
+.lightbox { touch-action: pan-y pinch-zoom; }
+.lightbox img { max-width: calc(96vw - 130px); }
+
+@media (max-width: 900px) {
+  .lightbox { padding: 60px 0 84px; }
+  .lightbox img { max-width: 100vw; max-height: 66vh; }
+  .lb-avant, .lb-apres { top: auto; bottom: 14px; }
+}

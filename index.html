@@ -5,6 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Melchior Garrigues</title>
   <meta name="description" content="Melchior Garrigues — galerie de peinture, expositions et contact.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Melchior Garrigues">
+  <meta property="og:description" content="Paris — Peinture &amp; Expressionnisme">
+  <meta property="og:url" content="https://garriguesmel.github.io/skeleton/">
+  <meta property="og:image" content="https://garriguesmel.github.io/skeleton/images/partage.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Un squelette bras ouverts sur fond noir, avec le nom Melchior Garrigues">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#000000">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
@@ -54,33 +64,6 @@
         <h1 class="big-name">MELCHIOR<br>GARRIGUES</h1>
         <p class="tagline">Paris — Peinture &amp; Expressionnisme</p>
       </div>
-    </section>
-
-    <section id="expositions" class="section">
-      <h2>Expo / Référence</h2>
-      <p class="section-sub">Passées et à venir.</p>
-      <ul class="expo-list">
-        <li>
-          <span class="expo-date">Mars 2025</span>
-          <div><strong>Galerie Lumière</strong> — Paris, solo</div>
-        </li>
-        <li>
-          <span class="expo-date">Septembre 2024</span>
-          <div><strong>Les Coquelicots</strong> — exposition collective, Lyon</div>
-        </li>
-        <li>
-          <span class="expo-date">Juin 2024</span>
-          <div><strong>Brumes</strong> — solo, Bordeaux</div>
-        </li>
-        <li>
-          <span class="expo-date">Janvier 2024</span>
-          <div><strong>Impressions</strong> — exposition collective, Nantes</div>
-        </li>
-        <li>
-          <span class="expo-date">En ligne</span>
-          <div><a class="ref-link" href="https://www.artpulsion.org/artist.asp?artistid=482" target="_blank" rel="noopener">Art Pulsion — fiche artiste</a> — galerie de Jean-Charles Riz, collectionneur</div>
-        </li>
-      </ul>
     </section>
 
     <section id="galerie" class="section">
@@ -202,6 +185,33 @@
       </div>
     </section>
 
+    <section id="expositions" class="section">
+      <h2>Expo / Référence</h2>
+      <p class="section-sub">Passées et à venir.</p>
+      <ul class="expo-list">
+        <li>
+          <span class="expo-date">Mars 2025</span>
+          <div><strong>Galerie Lumière</strong> — Paris, solo</div>
+        </li>
+        <li>
+          <span class="expo-date">Septembre 2024</span>
+          <div><strong>Les Coquelicots</strong> — exposition collective, Lyon</div>
+        </li>
+        <li>
+          <span class="expo-date">Juin 2024</span>
+          <div><strong>Brumes</strong> — solo, Bordeaux</div>
+        </li>
+        <li>
+          <span class="expo-date">Janvier 2024</span>
+          <div><strong>Impressions</strong> — exposition collective, Nantes</div>
+        </li>
+        <li>
+          <span class="expo-date">En ligne</span>
+          <div><a class="ref-link" href="https://www.artpulsion.org/artist.asp?artistid=482" target="_blank" rel="noopener">Art Pulsion — fiche artiste</a> — galerie de Jean-Charles Riz, collectionneur</div>
+        </li>
+      </ul>
+    </section>
+
     <section id="contact" class="section contact">
       <h2>Contact</h2>
       <ul class="contact-list">
@@ -216,9 +226,13 @@
 
   </main>
 
-  <div class="lightbox" id="lightbox" aria-hidden="true">
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Toile en grand" aria-hidden="true">
     <img id="lightbox-img" src="" alt="">
     <p id="lightbox-caption"></p>
+    <button type="button" class="lb-bouton lb-avant" id="lb-avant" aria-label="Toile précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
+    <button type="button" class="lb-bouton lb-apres" id="lb-apres" aria-label="Toile suivante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button>
+    <button type="button" class="lb-bouton lb-fermer" id="lb-fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+    <span class="lb-compte" id="lb-compte" aria-live="polite"></span>
   </div>
 
   <script src="script.js"></script>

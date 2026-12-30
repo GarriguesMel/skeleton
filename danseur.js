@@ -9,6 +9,7 @@ const REGLAGES = {
   hasard: 1.0,      // 0 = mocap pure, 1 = un peu tordu, 2 = possédé
   vitesse: 0.9,
   teinte: 1.0,      // 0 = lumière blanche, 1 = elle prend la couleur de la toile regardée
+  inactif: 60,      // secondes sans rien toucher avant qu'il s'arrête et te regarde
   imagesParSeconde: 30,
   hauteurRendu: 300 // pixels ; petit = léger
 };
@@ -74,7 +75,8 @@ async function demarrer() {
 
   // --- fin de page : il s'arrête, te regarde, te salue, puis se remet à danser
   const DUREE_SALUT = 3.6;
-  let gel = 0, regard = 0, salut = -1, arme = true;
+  let gel = 0, regard = 0, salut = -1, arme = true, immobile = 0, fixe = 0;
+  for (const e of ['pointermove', 'pointerdown', 'wheel', 'keydown', 'touchstart', 'scroll']) addEventListener(e, () => { immobile = 0; }, { passive: true, capture: true });
   const m4 = new THREE.Matrix4(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), pt = new THREE.Vector3(), HAUT = new THREE.Vector3(0, 1, 0);
   const X = new THREE.Vector3(1, 0, 0), dir = new THREE.Vector3(), ex = new THREE.Vector3(), ey = new THREE.Vector3(), ez = new THREE.Vector3();
   const os = n => corps.getObjectByName(n), osTete = os('Head'), hanches = os('Hips'), bras = os('LeftArm'), avant_bras = os('LeftForeArm'), main = os('LeftHand');
@@ -102,9 +104,11 @@ async function demarrer() {
     if (reste > innerHeight * .5) arme = true; // il faut remonter un peu pour qu'il resalue
     if (reste < 60 && arme && scrollY > 0) { arme = false; salut = 0; }
     if (salut >= 0 && (salut += vrai) > DUREE_SALUT) salut = -1;
-    const actif = salut >= 0;
+    const observe = (immobile += vrai) > REGLAGES.inactif; // plus personne ne bouge : il s'arrête et fixe
+    fixe += ((observe ? 1 : 0) - fixe) * (1 - Math.exp(-vrai * (observe ? 1.6 : 5)));
+    const actif = salut >= 0 || observe;
     gel += ((actif ? 1 : 0) - gel) * (1 - Math.exp(-vrai * (actif ? 12 : 2.5)));
-    regard += ((actif && salut > .3 ? 1 : 0) - regard) * (1 - Math.exp(-vrai * 5));
+    regard += ((salut > .3 ? 1 : 0) - regard) * (1 - Math.exp(-vrai * 5));
     if ((prochainRegard -= vrai) < 0) { prochainRegard = .2; choisirToile(); }
     const k = 1 - Math.exp(-vrai * 1.8); teinte.lerp(teinteVisee, k); force += (forceVisee - force) * k;
     const f = force * REGLAGES.teinte;
@@ -137,13 +141,13 @@ async function demarrer() {
       }
     }
     corps.rotation.y = 0;
-    if (regard > .002) {
+    if (Math.max(regard, fixe) > .002) {
       const large = innerWidth > 900;
       dir.set(0, 0, 1).applyQuaternion(hanches.quaternion); corps.rotation.y = -Math.atan2(dir.x, dir.z) * regard; // il se met face à toi
       corps.updateMatrixWorld(true);
       osTete.getWorldPosition(pt); m4.lookAt(cam.position, pt, HAUT); qb.setFromRotationMatrix(m4);
       osTete.parent.getWorldQuaternion(qa); qb.premultiply(qa.invert());
-      osTete.quaternion.slerp(qb, regard * Math.min(1, 1.9 / Math.max(osTete.quaternion.angleTo(qb), .001)));
+      osTete.quaternion.slerp(qb, Math.max(regard, fixe) * Math.min(1, 1.9 / Math.max(osTete.quaternion.angleTo(qb), .001)));
       const v = Math.sin(Math.max(0, salut - .8) * 8.5) * .42 - .12; // le coucou
       viser(bras, ex.set(large ? .8 : .45, large ? .12 : -.1, .5), regard);
       viser(avant_bras, ex.set(-v * .75, 1, .12), regard);
@@ -204,7 +208,7 @@ async function demarrer() {
     const dt = Math.min(.1, (n - avant) / 1000); avant = n; bouger(dt); dessiner(dt);
   }
   if (marche) requestAnimationFrame(boucle);
-  if (location.search.includes('essai')) { marche = false; window.essai = { etat: () => [salut, gel, regard, attente], couleurs: () => toiles.map(x => x.couleur?.getHexString()), teinte, scene, cam, r, bouger, dessiner, corps, mixer, danses, THREE, REGLAGES, net, f2 }; }
+  if (location.search.includes('essai')) { marche = false; window.essai = { etat: () => [salut, gel, regard, attente, fixe], couleurs: () => toiles.map(x => x.couleur?.getHexString()), teinte, scene, cam, r, bouger, dessiner, corps, mixer, danses, THREE, REGLAGES, net, f2 }; }
 }
 
 // Teinte vive la plus présente dans l'image ; null si elle est en noir et blanc

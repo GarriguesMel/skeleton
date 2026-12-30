@@ -1,28 +1,77 @@
 const lightbox = document.getElementById("lightbox");
 const lightboxImg = document.getElementById("lightbox-img");
 const lightboxCaption = document.getElementById("lightbox-caption");
+const lbCompte = document.getElementById("lb-compte");
+const figures = Array.from(document.querySelectorAll(".toile"));
+let courante = -1;
 
-document.querySelectorAll(".toile").forEach((figure) => {
-  figure.addEventListener("click", () => {
-    const img = figure.querySelector("img");
-    lightboxImg.src = img.src;
-    lightboxImg.alt = img.alt;
-    lightboxCaption.textContent = figure.querySelector("figcaption").innerText;
-    lightbox.classList.add("open");
-    lightbox.setAttribute("aria-hidden", "false");
+function montrer(i) {
+  courante = (i + figures.length) % figures.length;
+  const img = figures[courante].querySelector("img");
+  lightboxImg.src = img.src;
+  lightboxImg.alt = img.alt;
+  lightboxCaption.textContent = figures[courante].querySelector("figcaption").innerText;
+  lbCompte.textContent = courante + 1 + " / " + figures.length;
+  // la suivante est chargée d'avance
+  new Image().src = figures[(courante + 1) % figures.length].querySelector("img").src;
+}
+
+function ouvrir(i) {
+  montrer(i);
+  lightbox.classList.add("open");
+  lightbox.setAttribute("aria-hidden", "false");
+  document.documentElement.style.overflow = "hidden";
+  document.getElementById("lb-fermer").focus({ preventScroll: true });
+}
+
+function fermer() {
+  if (!lightbox.classList.contains("open")) return;
+  lightbox.classList.remove("open");
+  lightbox.setAttribute("aria-hidden", "true");
+  document.documentElement.style.overflow = "";
+  // on revient à hauteur de la dernière toile vue
+  figures[courante].scrollIntoView({ block: "center", behavior: "instant" });
+  figures[courante].focus({ preventScroll: true });
+}
+
+figures.forEach((figure, i) => {
+  figure.tabIndex = 0;
+  figure.setAttribute("role", "button");
+  figure.setAttribute("aria-label", "Voir en grand : " + figure.querySelector("img").alt);
+  figure.addEventListener("click", () => ouvrir(i));
+  figure.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ouvrir(i); }
   });
 });
 
-lightbox.addEventListener("click", () => {
-  lightbox.classList.remove("open");
-  lightbox.setAttribute("aria-hidden", "true");
+document.getElementById("lb-avant").addEventListener("click", (e) => { e.stopPropagation(); montrer(courante - 1); });
+document.getElementById("lb-apres").addEventListener("click", (e) => { e.stopPropagation(); montrer(courante + 1); });
+
+document.addEventListener("keydown", (e) => {
+  if (!lightbox.classList.contains("open")) return;
+  if (e.key === "Escape") fermer();
+  if (e.key === "ArrowLeft") montrer(courante - 1);
+  if (e.key === "ArrowRight") montrer(courante + 1);
+  if (e.key === "Tab") { // le focus reste dans la fenêtre
+    const b = Array.from(lightbox.querySelectorAll("button"));
+    e.preventDefault();
+    b[(b.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1) + b.length) % b.length].focus();
+  }
 });
 
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") {
-    lightbox.classList.remove("open");
-    lightbox.setAttribute("aria-hidden", "true");
-  }
+// téléphone : on glisse pour changer de toile
+let departX = 0, departY = 0, glisse = 0;
+lightbox.addEventListener("touchstart", (e) => {
+  departX = e.touches.length === 1 ? e.touches[0].clientX : NaN;
+  departY = e.touches[0].clientY;
+}, { passive: true });
+lightbox.addEventListener("touchend", (e) => {
+  const dx = e.changedTouches[0].clientX - departX, dy = e.changedTouches[0].clientY - departY;
+  if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) { glisse = Date.now(); montrer(courante + (dx < 0 ? 1 : -1)); }
+}, { passive: true });
+lightbox.addEventListener("click", (e) => {
+  if (Date.now() - glisse < 400 && !e.target.closest("button")) return; // fin d'un swipe
+  fermer();
 });
 
 function anneeCourante() {
