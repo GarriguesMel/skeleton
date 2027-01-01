@@ -108,3 +108,27 @@ setInterval(() => {
   ltr.classList.add("melting");
   setTimeout(() => ltr.classList.remove("melting"), 700);
 }, 1600);
+
+// menu : la section en cours est allumée, les années ne s'ouvrent que dans Huile ou Pastel
+const nav = document.querySelector(".nav");
+const liens = Array.from(nav.querySelectorAll('a[href^="#"]')).map((a) => ({ a, cible: document.querySelector(a.getAttribute("href")) })).filter((l) => l.cible);
+let lienActif;
+nav.classList.add("pret");
+
+function suivreMenu() {
+  const repere = innerHeight * 0.45;
+  const enBas = document.documentElement.scrollHeight - innerHeight - scrollY < 4;
+  let actif = null;
+  // le dernier titre passé au-dessus du repère ; à égalité, le lien le plus précis
+  for (const l of liens) if (l.cible.getBoundingClientRect().top <= repere) actif = l;
+  if (enBas && scrollY > 0) actif = liens[liens.length - 1];
+  if (actif === lienActif) return;
+  lienActif = actif;
+  nav.classList.toggle("suivi", !!actif);
+  nav.querySelectorAll("li").forEach((li) => li.classList.toggle("ouvert", !!actif && li.contains(actif.a)));
+  liens.forEach((l) => (l === actif ? l.a.setAttribute("aria-current", "location") : l.a.removeAttribute("aria-current")));
+}
+addEventListener("scroll", suivreMenu, { passive: true });
+addEventListener("resize", suivreMenu);
+addEventListener("load", suivreMenu);
+suivreMenu();
