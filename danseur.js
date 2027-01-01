@@ -1,13 +1,13 @@
 // Le danseur en arrière-plan. Tout ce qui se règle est ici.
-import * as THREE from 'three';
-import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
+// version allégée de Three.js : pour utiliser une nouvelle classe, l'ajouter dans outils/three-leger.js
+import * as THREE from './vendor/three-leger.js';
 
 const REGLAGES = {
   flou: 0.42,       // 0 = net, 0.4 = on devine, 1 = fantôme
   trainee: 0.10,    // secondes de rémanence derrière les gestes
   lumiere: 0.78,    // intensité maximale du squelette
   hasard: 1.0,      // 0 = mocap pure, 1 = un peu tordu, 2 = possédé
-  vitesse: 0.9,
+  vitesse: 0.75,
   teinte: 1.0,      // 0 = lumière blanche, 1 = elle prend la couleur de la toile regardée
   inactif: 60,      // secondes sans rien toucher avant qu'il s'arrête et te regarde
   fond: 1.0,        // teinte du noir derrière les toiles : 0 = noir pur, 1 = à peine, 2 = franc
@@ -20,13 +20,13 @@ const calme = matchMedia('(prefers-reduced-motion: reduce)');
 const alea = (a, b) => a + Math.random() * (b - a);
 
 try { await demarrer(); }
-catch (e) { console.warn('Danseur 3D indisponible, image fixe à la place.', e); fond.classList.add('fixe'); }
+catch (e) { console.warn('Danseur 3D indisponible, image fixe à la place.', e); }
 
 async function demarrer() {
   const canvas = document.createElement('canvas');
   const r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'low-power' });
   r.setPixelRatio(1);
-  const gltf = await new GLTFLoader().loadAsync('models/danseur.glb');
+  const gltf = await new THREE.GLTFLoader().loadAsync('models/danseur.glb');
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x000000);
@@ -205,9 +205,10 @@ async function demarrer() {
   }
 
   taille(); bouger(.01); suivi.copy(tete); dessiner(1);
-  fond.prepend(canvas);
+  // la photo d'attente a exactement le même cadrage : le fondu ne se voit pas
+  fond.append(canvas); requestAnimationFrame(() => requestAnimationFrame(() => canvas.classList.add('pret'))); performance.mark('danseur-pret');
   addEventListener('resize', () => { taille(); dessiner(1); });
-  canvas.addEventListener('webglcontextlost', () => { marche = false; canvas.remove(); fond.classList.add('fixe'); });
+  canvas.addEventListener('webglcontextlost', () => { marche = false; canvas.remove(); });
 
   let marche = !calme.matches, avant = performance.now();
   calme.addEventListener('change', () => { marche = !calme.matches; if (marche) requestAnimationFrame(boucle); });

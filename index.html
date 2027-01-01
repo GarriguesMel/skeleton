@@ -21,11 +21,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
-  <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+  <link rel="modulepreload" href="vendor/three-leger.js">
+  <link rel="modulepreload" href="danseur.js">
+  <link rel="preload" href="models/danseur.glb" as="fetch" crossorigin>
 </head>
 <body>
 
-  <div id="fond" class="fond" aria-hidden="true"></div>
+  <div id="fond" class="fond" aria-hidden="true">
+    <picture><source media="(max-width: 900px)" srcset="images/danseur-fixe-mobile.jpg"><img src="images/danseur-fixe.jpg" alt="" fetchpriority="high"></picture>
+  </div>
 
   <aside class="sidebar">
     <a class="logo" href="#home" aria-label="Melchior Garrigues — accueil"><span class="logo-rect"></span></a>

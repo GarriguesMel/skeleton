@@ -4,7 +4,9 @@ Portfolio de peinture : on scrolle les toiles, un squelette danse en fond.
 
 - Réglages (flou, vitesse, hasard, lumière) : en haut de `danseur.js`
 - Tableaux : remplacer les placeholders de `images/` en gardant les mêmes noms
-- Modèle et danses : `models/danseur.glb`, généré par `outils/modele.py`
+- Modèle et danses : `models/danseur.glb`, généré par `outils/modele.py`, puis allégé par `outils/alleger.py`
+- `vendor/three-leger.js` : Three.js réduit à ce qui sert (recette dans `outils/three-leger.js`)
+- `images/danseur-fixe*.jpg` : photo affichée pendant le chargement ; à refaire si la pose d'ouverture change
 - En local, passer par un petit serveur (`python3 -m http.server`), pas en double-cliquant sur `index.html`
 
 ## Crédits
