@@ -10,6 +10,7 @@ const REGLAGES = {
   vitesse: 0.9,
   teinte: 1.0,      // 0 = lumière blanche, 1 = elle prend la couleur de la toile regardée
   inactif: 60,      // secondes sans rien toucher avant qu'il s'arrête et te regarde
+  fond: 1.0,        // teinte du noir derrière les toiles : 0 = noir pur, 1 = à peine, 2 = franc
   imagesParSeconde: 30,
   hauteurRendu: 300 // pixels ; petit = léger
 };
@@ -41,6 +42,15 @@ async function demarrer() {
   // --- la lumière prend la couleur de la toile la plus proche du centre de l'écran
   // pour forcer une couleur : <figure class="toile" data-couleur="#c02030">
   const BLANC = new THREE.Color(0xffffff), teinteVisee = new THREE.Color(0xffffff), teinte = new THREE.Color(0xffffff);
+  // le noir derrière les toiles suit leur couleur ; menu et header restent noirs
+  const noir = [0, 0, 0], noirVise = [0, 0, 0], tsl = {}, tmp = new THREE.Color();
+  let noirEcrit = '0 0 0';
+  function teinterPage(k) {
+    for (let i = 0; i < 3; i++) noir[i] += (noirVise[i] - noir[i]) * k;
+    const n = noir.map(x => Math.round(x * 255)).join(' ');
+    if (n === noirEcrit) return; // on n'écrit que si la couleur a vraiment changé
+    noirEcrit = n; document.documentElement.style.setProperty('--fond', n);
+  }
   let forceVisee = 0, force = 0, prochainRegard = 0;
   const loupe = document.getElementById('lightbox'), loupeImg = document.getElementById('lightbox-img');
   const toiles = [...document.querySelectorAll('.toile')].map(el => ({ el, img: el.querySelector('img'), couleur: undefined }));
@@ -54,6 +64,7 @@ async function demarrer() {
     if (mieux && mieux.couleur === undefined && (mieux.el.dataset.couleur || (mieux.img.complete && mieux.img.naturalWidth)))
       mieux.couleur = mieux.el.dataset.couleur ? new THREE.Color(mieux.el.dataset.couleur) : couleurDominante(mieux.img);
     const c = mieux?.couleur; teinteVisee.copy(c || BLANC); forceVisee = c ? 1 : 0;
+    if (c) { c.getHSL(tsl, THREE.SRGBColorSpace); tmp.setHSL(tsl.h, .5, Math.min(.2, .068 * REGLAGES.fond), THREE.SRGBColorSpace).convertLinearToSRGB(); tmp.toArray(noirVise); } else noirVise.fill(0);
   }
 
   // --- tout en haut : bras ouverts, figé ; dès qu'on scrolle, il danse
@@ -110,7 +121,7 @@ async function demarrer() {
     gel += ((actif ? 1 : 0) - gel) * (1 - Math.exp(-vrai * (actif ? 12 : 2.5)));
     regard += ((salut > .3 ? 1 : 0) - regard) * (1 - Math.exp(-vrai * 5));
     if ((prochainRegard -= vrai) < 0) { prochainRegard = .2; choisirToile(); }
-    const k = 1 - Math.exp(-vrai * 1.8); teinte.lerp(teinteVisee, k); force += (forceVisee - force) * k;
+    const k = 1 - Math.exp(-vrai * 1.8); teinte.lerp(teinteVisee, k); force += (forceVisee - force) * k; teinterPage(k);
     const f = force * REGLAGES.teinte;
     contre.color.copy(BLANC).lerp(teinte, f); contre.intensity = 1.6 + 5 * f;
     cote.color.copy(teinte); cote.intensity = 5 * f;
@@ -168,7 +179,7 @@ async function demarrer() {
     vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'varying vec2 v;' + frag });
   const mFlou = nuance('uniform sampler2D a;uniform vec2 d;void main(){vec3 c=vec3(0.);float s=0.;for(int i=-7;i<=7;i++){float x=float(i)/3.2;float w=exp(-.5*x*x);c+=texture2D(a,v+d*float(i)).rgb*w;s+=w;}gl_FragColor=vec4(c/s,1.);}', { a: { value: null }, d: { value: new THREE.Vector2() } });
   const mTrace = nuance('uniform sampler2D a,b;uniform float k;void main(){gl_FragColor=vec4(mix(texture2D(b,v).rgb,texture2D(a,v).rgb,k),1.);}', { a: { value: null }, b: { value: null }, k: { value: 1 } });
-  const mFin = nuance('uniform sampler2D a;uniform float g,t;float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2))+t)*43758.5);}void main(){vec3 c=texture2D(a,v).rgb;c=c*c*1.5/(.35+c*1.25);c=pow(c,vec3(1./2.2))*g*vec3(1.,.95,.89);c+=(h(gl_FragCoord.xy)-.5)*.018;gl_FragColor=vec4(c,1.);}', { a: { value: null }, g: { value: REGLAGES.lumiere }, t: { value: 0 } });
+  const mFin = nuance('uniform sampler2D a;uniform vec3 n;uniform float g,t;float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2))+t)*43758.5);}void main(){vec3 c=texture2D(a,v).rgb;c=c*c*1.5/(.35+c*1.25);c=pow(c,vec3(1./2.2))*g*vec3(1.,.95,.89);c=n+c*(1.-n);c+=(h(gl_FragCoord.xy)-.5)*.018;gl_FragColor=vec4(c,1.);}', { a: { value: null }, n: { value: new THREE.Vector3() }, g: { value: REGLAGES.lumiere }, t: { value: 0 } });
   const passe = (m, out) => { plan.material = m; r.setRenderTarget(out); r.render(sc2, c2); };
   let W, H, neuf = true;
   function taille() {
@@ -190,7 +201,7 @@ async function demarrer() {
     mFlou.uniforms.a.value = f1.texture; mFlou.uniforms.d.value.set(0, e / H); passe(mFlou, f2);
     mTrace.uniforms.a.value = f2.texture; mTrace.uniforms.b.value = av.texture; mTrace.uniforms.k.value = neuf ? 1 : 1 - Math.exp(-dt / REGLAGES.trainee); neuf = false; passe(mTrace, ap);
     [av, ap] = [ap, av];
-    mFin.uniforms.a.value = av.texture; mFin.uniforms.t.value = t % 10; passe(mFin, null);
+    mFin.uniforms.a.value = av.texture; mFin.uniforms.t.value = t % 10; mFin.uniforms.n.value.fromArray(noirEcrit.split(' ').map(x => x / 255)); passe(mFin, null);
   }
 
   taille(); bouger(.01); suivi.copy(tete); dessiner(1);

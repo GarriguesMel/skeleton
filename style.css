@@ -8,6 +8,7 @@
   --rose: #d8d1c5;
   --ligne: #262626;
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  --fond: 0 0 0; /* noir de la page, teinté par danseur.js selon la toile */
 }
 
 * {
@@ -18,7 +19,7 @@
 
 html {
   scroll-behavior: smooth;
-  background: #000000;
+  background: rgb(var(--fond));
 }
 
 ::selection {
@@ -57,7 +58,7 @@ h1, h2, .logo, .big-name {
   display: flex;
   flex-direction: column;
   padding: 2.5rem 2rem;
-  background: var(--noir-profond);
+  background: #000;
   border-right: 1px solid var(--ligne);
   color: var(--texte);
 }
@@ -467,7 +468,7 @@ h1, h2, .logo, .big-name {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: #000;
+  background: rgb(var(--fond));
 }
 
 .fond canvas {
@@ -481,7 +482,7 @@ h1, h2, .logo, .big-name {
 }
 
 .section h2, .section-sub, .galerie-year, .expo-list, .contact-list, .footer {
-  text-shadow: 0 0 14px #000, 0 0 4px #000;
+  text-shadow: 0 0 14px rgb(var(--fond)), 0 0 4px rgb(var(--fond));
 }
 
 /* ---------- Style galerie ---------- */
@@ -543,8 +544,8 @@ h1, h2, .logo, .big-name {
   font-weight: 400;
   color: #a9833c;
   /* fond noir fondu : lisible même quand le squelette passe derrière */
-  background: rgba(0, 0, 0, 0.72);
-  box-shadow: 0 0 18px 14px rgba(0, 0, 0, 0.72);
+  background: rgb(var(--fond) / 0.72);
+  box-shadow: 0 0 18px 14px rgb(var(--fond) / 0.72);
 }
 
 .atelier-ph {
@@ -554,7 +555,7 @@ h1, h2, .logo, .big-name {
 
 .atelier-ph figcaption {
   padding-left: 0;
-  text-shadow: 0 0 14px #000, 0 0 4px #000;
+  text-shadow: 0 0 14px rgb(var(--fond)), 0 0 4px rgb(var(--fond));
 }
 
 @media (max-width: 900px) {
