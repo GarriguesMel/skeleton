@@ -670,3 +670,9 @@ h1, h2, .logo, .big-name {
 @media (max-width: 900px) {
   .sidebar { border-bottom: 2px solid var(--echantillon, var(--ligne)); transition: border-color 0.7s ease; }
 }
+
+/* menu mobile fixé, presque opaque : un menu totalement opaque faisait couper le bas du décor */
+@media (max-width: 900px) {
+  .sidebar { position: fixed; left: 0; right: 0; top: 0; bottom: auto; width: 100%; height: auto; background: rgb(0 0 0 / 0.985); }
+  body { padding-top: 57px; }
+}
